@@ -68,8 +68,8 @@ description: >-
    - **卫语句提前返回（Guard Clauses）**：拦截与边界分支尽早 `return` / `throw`，正常主路径留在最外层，控制嵌套深度（一般不超过 2~3 层）；
    - **单一职责、无隐蔽副作用**：方法只做一件事，查询方法不偷偷改状态；避免用布尔标记参数（`boolean flag`）让一个方法干两件截然不同的事（拆成两个清晰方法）；
    - **直线可读，克制抽象**：优先组合而非继承；轻量同步调用直接串行写清，不强套 `CompletableFuture` 或多余内部类；**禁止**用对象引用比较（`a != b`）等隐式技巧表达业务分支；消除重复解析与重复查询（同一行记录的多次状态回写合并为最多一次 DB `UPDATE`）。
-3. **Fast-Fail、善用工具类与克制语法糖**
-   - **遵守 Fast-Fail，避免过度防御式编程**：同一条链路在一处做清晰校验即可，不层层重复判空；
+3. **合理防御、善用工具类与克制语法糖**
+   - **合理防御 + Fast-Fail**：入口方法、可复用子方法及外部数据边界都应做好轻量的前置防空（卫语句快速返回或抛错），保证方法自身健壮、防 NPE；仅剔除无意义的防御（如对 `@Resource` 注入的 Spring Bean 判空，或把简单判空写成冗长嵌套）；
    - **善用标准工具类，不手写冗长判断**：集合/Map 判空统一用 `CollectionUtils`、`MapUtils`，字符串判空与空串用 `StringUtils`、`Strings.EMPTY`，对象判空与相等比较用 `Objects`（`Objects.isNull` / `Objects.nonNull` / `Objects.equals`），禁止手写 `list == null || list.isEmpty()`、`str == null || str.trim().isEmpty()` 等废话判断；
    - **不滥用 `Optional`**：DAO、ACL、Cache、Service、Enum 查找方法直接返回对象或 `null`，由调用方按需处理；
    - **统一 `@Resource` 注入 Spring Bean**，不对已注入 Bean 做多余非空判断；
